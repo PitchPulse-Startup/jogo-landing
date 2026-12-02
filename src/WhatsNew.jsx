@@ -34,21 +34,24 @@ import shotEdit from './assets/release/crew-edit.webp';
 const VERSION = '2.4';
 const PAPER = '#F3F1EA';
 const INK = '#0B0D10';
-const GREEN = '#16A34A';
 
-// One crew, every look: the same Union County Pickup page in each style.
+// One crew, every look: the same Union County Pickup page, made over.
+// The page never names the styles: it sells making a crew look like itself
+// (banner, logo, colors, type), not picking from a menu. label is alt text only.
 const LOOKS = [
+  // accent: the swatch, the headline and the glow while this look is on
+  // screen. Distinct, readable on black; inkTag: dark text on the sticker.
   { key: 'street', label: 'Street', src: shotStreet, accent: '#FFD400', inkTag: true },
-  { key: 'grass', label: 'Grass', src: shotGrass, accent: '#3B82F6' },
-  { key: 'futsal', label: 'Futsal', src: shotFutsal, accent: '#2563EB' },
-  { key: 'beach', label: 'Beach', src: shotBeach, accent: '#0B8F9C' },
+  { key: 'grass', label: 'Grass', src: shotGrass, accent: '#38BDF8', inkTag: true },
+  { key: 'futsal', label: 'Futsal', src: shotFutsal, accent: '#3B82F6' },
+  { key: 'beach', label: 'Beach', src: shotBeach, accent: '#14B8A6', inkTag: true },
   { key: 'jogo-og', label: 'Jogo OG', src: shotJogoOG, accent: '#30D158', inkTag: true },
-  { key: 'club', label: 'Club', src: shotClub, accent: '#B91C3C' },
-  { key: 'classic', label: 'Classic', src: shotClassic, accent: GREEN },
+  { key: 'club', label: 'Club', src: shotClub, accent: '#F43F5E' },
+  { key: 'classic', label: 'Classic', src: shotClassic, accent: '#FFFFFF', inkTag: true },
 ];
 
 const TRACKS = [
-  { n: '01', href: '#styles', title: 'Crew styles', sub: 'Make it look like yours' },
+  { n: '01', href: '#styles', title: 'Your look', sub: 'Make it unmistakably yours' },
   { n: '02', href: '#crew-page', title: 'The crew page', sub: 'Built around your people' },
   { n: '03', href: '#huddle', title: 'Huddle', sub: 'Every crew, one feed' },
   { n: '04', href: '#share', title: 'Share your crew', sub: 'One link. They’re in.' },
@@ -113,7 +116,7 @@ function StyleSwitcher({ index, onPick }) {
               <motion.img
                 key={look.key}
                 src={look.src}
-                alt={`The Union County Pickup crew page in the ${look.label} style`}
+                alt="The Union County Pickup crew page, in one of its looks"
                 initial={{ opacity: 0, scale: 1.04 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0 }}
@@ -131,24 +134,25 @@ function StyleSwitcher({ index, onPick }) {
           style={{ background: look.accent }}
           className="absolute -right-6 sm:-right-10 top-[22%] rounded-xl px-3.5 py-1.5 shadow-xl"
         >
-          <span style={DISPLAY} className={`uppercase text-lg sm:text-xl tracking-wide ${look.inkTag ? 'text-[#0B0D10]' : 'text-white'}`}>{look.label}</span>
+          <span style={DISPLAY} className={`uppercase text-lg sm:text-xl tracking-wide ${look.inkTag ? 'text-[#0B0D10]' : 'text-white'}`}>Made by you</span>
         </motion.div>
       </div>
-      <div className="flex flex-wrap justify-center gap-2 mt-8 max-w-[420px]" role="tablist" aria-label="Crew styles">
+      {/* Color swatches, no names: tap one and the crew remixes. */}
+      <div className="flex items-center justify-center gap-3 mt-8" role="tablist" aria-label="Crew looks">
         {LOOKS.map((l, n) => (
           <button
             key={l.key}
             type="button"
             role="tab"
             aria-selected={n === index}
+            aria-label={`Show look ${n + 1}`}
             onClick={() => onPick(n)}
-            className={`flex items-center gap-2 rounded-full pl-2 pr-3.5 py-1.5 text-sm font-extrabold transition-all ${n === index ? 'bg-white text-[#0B0D10]' : 'bg-white/[0.07] text-white/70 hover:bg-white/15'}`}
-          >
-            <span className="w-4 h-4 rounded-full ring-2 ring-white/20" style={{ background: l.accent }} />
-            {l.label}
-          </button>
+            className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full transition-all duration-300 ${n === index ? 'ring-[3px] ring-white ring-offset-[3px] ring-offset-[#0B0D10] scale-110' : 'ring-1 ring-white/25 hover:scale-105 opacity-80 hover:opacity-100'}`}
+            style={{ background: l.accent }}
+          />
         ))}
       </div>
+      <div className="text-xs font-extrabold tracking-[0.2em] uppercase text-white/40 mt-4">Tap to remix the crew</div>
     </div>
   );
 }
@@ -326,8 +330,8 @@ export default function WhatsNew() {
                 transition={{ duration: 0.6, delay: 0.18 }}
                 className="text-white/65 text-lg sm:text-xl mt-6 max-w-lg leading-relaxed"
               >
-                The biggest crew update yet. Pick a look, get a page built around your people, and
-                meet Huddle: everything your crews are up to, in one tab.
+                The biggest crew update yet. Make your crew look like no one else&apos;s, get a page
+                built around your people, and meet Huddle: everything your crews are up to, in one tab.
               </motion.p>
               <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.28 }}>
                 <StoreRow invert className="mt-9" />
@@ -372,27 +376,23 @@ export default function WhatsNew() {
             <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(50% 40% at 15% 10%, rgba(74,222,128,0.10), transparent 70%)' }} />
             <div className="relative max-w-6xl mx-auto px-5 sm:px-8">
               <Reveal>
-                <Chapter n="01" label="Crew styles" dark />
+                <Chapter n="01" label="Your look" dark />
                 <h2 style={DISPLAY} className="uppercase text-[2.45rem] min-[400px]:text-[2.8rem] leading-[1.02] sm:text-7xl lg:text-8xl mt-6 max-w-4xl">
-                  Seven looks.<br /><span className="text-[#4ADE80]">One crew.</span>
+                  Make it<br /><span className="text-[#4ADE80]">unmistakably yours.</span>
                 </h2>
                 <p className="text-white/60 text-lg sm:text-xl mt-6 max-w-2xl leading-relaxed">
-                  Street, Grass, Futsal, Beach, Jogo OG, Club or Classic. They&apos;re just looks: pick
-                  whichever feels like your crew, and change it anytime.
+                  Your banner. Your logo. Your colors. Your type. Mix them however feels like your
+                  crew, and remix it whenever you want.
                 </p>
               </Reveal>
             </div>
 
             {/* The same crew in every look, rolling past. */}
-            <div className="wn-marquee-wrap relative mt-14 sm:mt-20" aria-label="One crew page in seven styles">
+            <div className="wn-marquee-wrap relative mt-14 sm:mt-20" aria-label="One crew page, made over again and again">
               <div className="wn-marquee flex w-max gap-6 sm:gap-10 px-3">
                 {[...LOOKS, ...LOOKS].map((l, i) => (
                   <div key={`${l.key}-${i}`} className="w-[190px] sm:w-[230px] flex-shrink-0" aria-hidden={i >= LOOKS.length}>
-                    <Phone src={l.src} alt={i < LOOKS.length ? `Crew page in the ${l.label} style` : ''} className={i % 2 ? 'rotate-2' : '-rotate-2'} />
-                    <div className="flex items-center justify-center gap-2 mt-5">
-                      <span className="w-3 h-3 rounded-full" style={{ background: l.accent }} />
-                      <span style={DISPLAY} className="uppercase text-xl tracking-wide text-white/80">{l.label}</span>
-                    </div>
+                    <Phone src={l.src} alt={i < LOOKS.length ? 'The same crew page, made over with its own look' : ''} className={i % 2 ? 'rotate-2' : '-rotate-2'} />
                   </div>
                 ))}
               </div>
@@ -406,7 +406,7 @@ export default function WhatsNew() {
                   <Line dark>Pick your two kit colors. Buttons, rings and highlights follow them.</Line>
                   <Line dark>Instagram, TikTok, YouTube, X or your site, as buttons on your crew page.</Line>
                   <Line dark>Starting a crew? A live preview of the page fills in as you build it.</Line>
-                  <Line dark>Jogo OG: black, Jogo green and the JOGO cover. The look we started with.</Line>
+                  <Line dark>Dark or light, loud or clean: start anywhere, then make it yours.</Line>
                   <Line dark>Change any of it anytime from Edit crew.</Line>
                 </ul>
               </Reveal>
