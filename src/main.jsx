@@ -18,6 +18,7 @@ import Invite from './Invite.jsx'
 import Crew from './Crew.jsx'
 import Event from './Event.jsx'
 import WhatsNew from './WhatsNew.jsx'
+import WhatsNew23 from './WhatsNew23.jsx'
 import Indoors from './Indoors.jsx'
 import IndoorPortal from './IndoorPortal.jsx'
 import IndoorApply from './IndoorApply.jsx'
@@ -47,6 +48,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <Route path="/crew/:squadId" element={<Crew />} />
         <Route path="/event/:eventId" element={<Event />} />
         <Route path="/whats-new" element={<WhatsNew />} />
+        <Route path="/whats-new/2.3" element={<WhatsNew23 />} />
         <Route path="/indoors" element={<Indoors />} />
         <Route path="/indoors/portal" element={<IndoorPortal />} />
         <Route path="/indoors/apply" element={<IndoorApply />} />
