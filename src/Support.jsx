@@ -3,7 +3,8 @@
 // Jogo-admin reads at /admin/support (open / resolved, reply by email).
 // Anyone can send, no sign-in; if they're signed in here we prefill their
 // email and attach their account so the team can look them up.
-// The app's Wallet links here with ?from=wallet, which starts on Payments.
+// The app links here with ?from=wallet (starts on Payments) or ?from=settings
+// (Profile > Help & legal, no topic picked yet).
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Check, LoaderCircle, Mail } from 'lucide-react';
@@ -21,13 +22,14 @@ const TOPICS = [
   { id: 'bug', label: 'Something broke' },
   { id: 'other', label: 'Something else' },
 ];
-const FROM = { wallet: 'payments' };
+// Where in the app they came from -> the topic to start on ('' = let them pick).
+const FROM = { wallet: 'payments', settings: '' };
 const isEmail = (v) => /^\S+@\S+\.\S+$/.test(v.trim());
 
 export default function Support({ onBackToMain }) {
   useMatchdayFonts();
   const [params] = useSearchParams();
-  const from = FROM[params.get('from')] ? params.get('from') : null;
+  const from = Object.prototype.hasOwnProperty.call(FROM, params.get('from')) ? params.get('from') : null;
   const [topic, setTopic] = useState(from ? FROM[from] : '');
   const [message, setMessage] = useState('');
   const [email, setEmail] = useState('');
