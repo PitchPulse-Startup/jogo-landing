@@ -26,6 +26,7 @@ import shotFutsal from './assets/release/crew-futsal.webp';
 import shotBeach from './assets/release/crew-beach.webp';
 import shotClub from './assets/release/crew-club.webp';
 import shotClassic from './assets/release/crew-classic.webp';
+import shotJogoOG from './assets/release/crew-jogo-og.webp';
 import shotPeople from './assets/release/crew-people.webp';
 import shotPost from './assets/release/crew-post.webp';
 import shotEdit from './assets/release/crew-edit.webp';
@@ -37,10 +38,11 @@ const GREEN = '#16A34A';
 
 // One crew, every look: the same Union County Pickup page in each style.
 const LOOKS = [
-  { key: 'street', label: 'Street', src: shotStreet, accent: '#FFD400' },
+  { key: 'street', label: 'Street', src: shotStreet, accent: '#FFD400', inkTag: true },
   { key: 'grass', label: 'Grass', src: shotGrass, accent: '#3B82F6' },
   { key: 'futsal', label: 'Futsal', src: shotFutsal, accent: '#2563EB' },
   { key: 'beach', label: 'Beach', src: shotBeach, accent: '#0B8F9C' },
+  { key: 'jogo-og', label: 'Jogo OG', src: shotJogoOG, accent: '#30D158', inkTag: true },
   { key: 'club', label: 'Club', src: shotClub, accent: '#B91C3C' },
   { key: 'classic', label: 'Classic', src: shotClassic, accent: GREEN },
 ];
@@ -129,7 +131,7 @@ function StyleSwitcher({ index, onPick }) {
           style={{ background: look.accent }}
           className="absolute -right-6 sm:-right-10 top-[22%] rounded-xl px-3.5 py-1.5 shadow-xl"
         >
-          <span style={DISPLAY} className={`uppercase text-lg sm:text-xl tracking-wide ${look.key === 'street' ? 'text-[#0B0D10]' : 'text-white'}`}>{look.label}</span>
+          <span style={DISPLAY} className={`uppercase text-lg sm:text-xl tracking-wide ${look.inkTag ? 'text-[#0B0D10]' : 'text-white'}`}>{look.label}</span>
         </motion.div>
       </div>
       <div className="flex flex-wrap justify-center gap-2 mt-8 max-w-[420px]" role="tablist" aria-label="Crew styles">
@@ -146,10 +148,6 @@ function StyleSwitcher({ index, onPick }) {
             {l.label}
           </button>
         ))}
-        <span className="flex items-center gap-2 rounded-full pl-2 pr-3.5 py-1.5 text-sm font-extrabold bg-white/[0.07] text-white/40">
-          <span className="w-4 h-4 rounded-full ring-2 ring-white/20 bg-black" />
-          Jogo OG
-        </span>
       </div>
     </div>
   );
@@ -386,7 +384,7 @@ export default function WhatsNew() {
             </div>
 
             {/* The same crew in every look, rolling past. */}
-            <div className="wn-marquee-wrap relative mt-14 sm:mt-20" aria-label="One crew page in six styles">
+            <div className="wn-marquee-wrap relative mt-14 sm:mt-20" aria-label="One crew page in seven styles">
               <div className="wn-marquee flex w-max gap-6 sm:gap-10 px-3">
                 {[...LOOKS, ...LOOKS].map((l, i) => (
                   <div key={`${l.key}-${i}`} className="w-[190px] sm:w-[230px] flex-shrink-0" aria-hidden={i >= LOOKS.length}>
