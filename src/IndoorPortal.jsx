@@ -14,7 +14,7 @@ import {
 } from 'firebase/firestore';
 import {
   CalendarDays, Key, Wallet, Clock, LayoutDashboard, LogOut, ChevronDown, Users, BarChart3, BadgeCheck, Settings, QrCode,
-  Smartphone, Megaphone, MessageCircle, Pencil, Plus, Bell, ArrowRight,
+  Smartphone, Megaphone, MessageCircle, Pencil, Plus, Bell, ArrowRight, Link2, Check,
 } from 'lucide-react';
 import jogoLogoWhite from './assets/jogo-logo-2026-white.png';
 import { DISPLAY, BODY, useMatchdayFonts } from './App.jsx';
@@ -290,10 +290,19 @@ function Rates({ venue }) {
 // numbers that matter, and the three things they do most.
 export function PageHero({ venue, followers, bells, games, posts, go, onCreate }) {
   const next = games.filter((g) => g.start > new Date()).sort((a, b) => a.start - b.start)[0];
+  // Their public page (src/IndoorPage.jsx): one link for a bio or a group chat.
+  const [copied, setCopied] = useState(false);
+  const copyLink = () => {
+    navigator.clipboard?.writeText(`https://www.jogous.io/indoor/${venue.id}`).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }).catch(() => {});
+  };
   const actions = [
     { t: 'Create games', I: Plus, on: onCreate, primary: true },
     { t: 'Post an update', I: Megaphone, on: () => go('posts') },
     { t: 'Edit your page', I: Pencil, on: () => go('page') },
+    { t: copied ? 'Link copied' : 'Copy your link', I: copied ? Check : Link2, on: copyLink },
   ];
   return (
     <section className="relative overflow-hidden rounded-3xl bg-[#0B0D10] text-white">

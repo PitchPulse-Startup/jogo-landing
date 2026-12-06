@@ -91,7 +91,7 @@ const Ring = ({ on, children, className = '', radius = 22 }) => (
 // a phone, where the visitor's own phone is the frame).
 // One game the way a player sees it (the app's SlotCard): time + length, the
 // name, spots (amber when few), a fill bar, the player's price.
-function SlotCard({ game: g }) {
+function SlotCard({ game: g, onOpen }) {
   const max = g.maxPlayers || 10;
   const n = Math.min(max, g.booked || 0);
   const left = max - n;
@@ -99,8 +99,9 @@ function SlotCard({ game: g }) {
   const low = !full && left <= 5;
   return (
     <div
-      className="flex items-center gap-3.5 bg-white rounded-[20px] p-3.5 mb-2.5 transition-shadow"
+      className={`flex items-center gap-3.5 bg-white rounded-[20px] p-3.5 mb-2.5 transition-shadow ${onOpen ? 'cursor-pointer hover:shadow-md' : ''}`}
       style={{ border: `1px solid ${g.isNew ? MINT : EDGE}`, boxShadow: g.isNew ? '0 0 0 3px rgba(74,222,128,0.25)' : 'none' }}
+      {...(onOpen ? { role: 'link', tabIndex: 0, onClick: () => onOpen(g), onKeyDown: (e) => { if (e.key === 'Enter') onOpen(g); } } : {})}
     >
       <div style={{ width: 74 }}>
         <div style={{ ...DISPLAY, color: INK, fontSize: 24, lineHeight: '32px', whiteSpace: 'nowrap' }}>{timeOf(g.start)}</div>
@@ -149,10 +150,14 @@ function PostCard({ post: p, venue }) {
   );
 }
 
+// live (the public page, jogous.io/indoor/:id): the buttons work. onGame(g)
+//   opens a game, onApp() is Follow / Rent a field (app only), and the
+//   socials and Directions are real links. Without it, it's the portal's
+//   look-only preview.
 // games: [{ id, start: Date, end: Date, maxPlayers, booked, priceCents, title, kotf, isNew }]
 //   (priceCents is the indoor's price; players see it with the fee, like the app)
 // posts: [{ id, text, mediaUrl, mediaType, at: Date, isNew }]
-export default function VenuePreview({ venue, focus, height = 760, ring = true, bare = false, games = [], posts = [] }) {
+export default function VenuePreview({ venue, focus, height = 760, ring = true, bare = false, games = [], posts = [], live = false, onGame, onApp }) {
   const scroller = useRef(null);
   const parts = {
     hero: useRef(null), games: useRef(null), updates: useRef(null), about: useRef(null), hours: useRef(null), map: useRef(null),
@@ -198,10 +203,12 @@ export default function VenuePreview({ venue, focus, height = 760, ring = true, 
   const name = venue.name?.trim();
   const status = openStatus(venue.hours);
   const lines = hoursLines(venue.hours);
+  const handle = (h) => String(h).trim().replace(/^@/, '');
+  const urlOf = (h, base) => (/^https?:\/\//i.test(String(h).trim()) ? String(h).trim() : `${base}${handle(h)}`);
   const socials = [
-    venue.instagram && { label: 'Instagram', I: Instagram },
-    venue.tiktok && { label: 'TikTok', I: TikTok },
-    venue.website && { label: 'Website', I: Globe },
+    venue.instagram && { label: 'Instagram', I: Instagram, href: urlOf(venue.instagram, 'https://instagram.com/') },
+    venue.tiktok && { label: 'TikTok', I: TikTok, href: urlOf(venue.tiktok, 'https://www.tiktok.com/@') },
+    venue.website && { label: 'Website', I: Globe, href: urlOf(venue.website, 'https://') },
   ].filter(Boolean);
   const loc = venue.location;
 
@@ -284,10 +291,10 @@ export default function VenuePreview({ venue, focus, height = 760, ring = true, 
             {/* ── The one action, on ink ── */}
             <div style={{ background: INK, padding: '4px 16px 44px' }}>
               <div className="flex gap-2.5">
-                <div className="flex-1 mt-3.5 h-[50px] rounded-full bg-white flex items-center justify-center gap-1.5" style={{ color: INK, fontSize: 15.5, fontWeight: 800 }}>
+                <div onClick={live ? onApp : undefined} className={`flex-1 mt-3.5 h-[50px] rounded-full bg-white flex items-center justify-center gap-1.5 ${live ? 'cursor-pointer' : ''}`} style={{ color: INK, fontSize: 15.5, fontWeight: 800 }}>
                   <Plus size={18} strokeWidth={2.6} /> Follow
                 </div>
-                <div className="mt-3.5 w-[50px] h-[50px] rounded-full flex items-center justify-center" style={{ border: '1.5px solid rgba(255,255,255,0.35)' }}>
+                <div onClick={live ? onApp : undefined} className={`mt-3.5 w-[50px] h-[50px] rounded-full flex items-center justify-center ${live ? 'cursor-pointer' : ''}`} style={{ border: '1.5px solid rgba(255,255,255,0.35)' }}>
                   <Bell size={20} color="#FFFFFF" />
                 </div>
               </div>
@@ -312,7 +319,7 @@ export default function VenuePreview({ venue, focus, height = 760, ring = true, 
                           );
                         })}
                       </div>
-                      {shownDay.games.map((g) => <SlotCard key={g.id} game={g} />)}
+                      {shownDay.games.map((g) => <SlotCard key={g.id} game={g} onOpen={live ? onGame : undefined} />)}
                     </>
                   ) : (
                     <div className="bg-white rounded-[20px] p-6 flex flex-col items-center text-center gap-1" style={{ border: `1px solid ${EDGE}` }}>
@@ -324,7 +331,7 @@ export default function VenuePreview({ venue, focus, height = 760, ring = true, 
                 </Ring>
               </div>
 
-              <div className="mt-3.5 bg-white rounded-[20px] p-3.5 flex items-center gap-3" style={{ border: `1px solid ${EDGE}` }}>
+              <div onClick={live ? onApp : undefined} className={`mt-3.5 bg-white rounded-[20px] p-3.5 flex items-center gap-3 ${live ? 'cursor-pointer' : ''}`} style={{ border: `1px solid ${EDGE}` }}>
                 <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: INK }}><Key size={19} color="#FFFFFF" /></div>
                 <div className="flex-1">
                   <div style={{ color: INK, fontSize: 15.5, fontWeight: 800 }}>Rent a field</div>
@@ -358,11 +365,14 @@ export default function VenuePreview({ venue, focus, height = 760, ring = true, 
                       )}
                       {socials.length ? (
                         <div className="mt-4 flex flex-wrap gap-2">
-                          {socials.map(({ label, I }) => (
-                            <span key={label} className="inline-flex items-center gap-1.5 rounded-full px-[13px] py-2" style={{ background: SOFT, color: INK, fontSize: 13.5, fontWeight: 800 }}>
-                              <I size={15} /> {label}
-                            </span>
-                          ))}
+                          {socials.map(({ label, I, href }) => {
+                            const Tag = live ? 'a' : 'span';
+                            return (
+                              <Tag key={label} {...(live ? { href, target: '_blank', rel: 'noopener noreferrer' } : {})} className="inline-flex items-center gap-1.5 rounded-full px-[13px] py-2" style={{ background: SOFT, color: INK, fontSize: 13.5, fontWeight: 800 }}>
+                                <I size={15} /> {label}
+                              </Tag>
+                            );
+                          })}
                         </div>
                       ) : null}
                     </div>
@@ -397,7 +407,7 @@ export default function VenuePreview({ venue, focus, height = 760, ring = true, 
                         <iframe
                           title="Map"
                           src={`https://maps.google.com/maps?q=${loc.latitude},${loc.longitude}&z=15&output=embed`}
-                          className="absolute inset-0 h-full w-full pointer-events-none"
+                          className={`absolute inset-0 h-full w-full ${live ? '' : 'pointer-events-none'}`}
                           style={{ border: 0 }}
                           loading="lazy"
                         />
@@ -411,9 +421,19 @@ export default function VenuePreview({ venue, focus, height = 760, ring = true, 
                       <div className="flex-1 min-w-0" style={{ color: venue.address ? MUTED : FAINT, fontSize: 13.5, lineHeight: '19px', fontWeight: 600, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
                         {venue.address || 'Your address'}
                       </div>
-                      <span className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2.5 text-white" style={{ background: INK, fontSize: 13.5, fontWeight: 800 }}>
-                        <Navigation size={15} fill="#FFFFFF" /> Directions
-                      </span>
+                      {live && (loc || venue.address) ? (
+                        <a
+                          href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(loc ? `${loc.latitude},${loc.longitude}` : venue.address)}`}
+                          target="_blank" rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2.5 text-white" style={{ background: INK, fontSize: 13.5, fontWeight: 800 }}
+                        >
+                          <Navigation size={15} fill="#FFFFFF" /> Directions
+                        </a>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2.5 text-white" style={{ background: INK, fontSize: 13.5, fontWeight: 800 }}>
+                          <Navigation size={15} fill="#FFFFFF" /> Directions
+                        </span>
+                      )}
                     </div>
                   </Ring>
                 </div>

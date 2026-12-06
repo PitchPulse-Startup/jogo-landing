@@ -22,6 +22,7 @@ import WhatsNew23 from './WhatsNew23.jsx'
 import Indoors from './Indoors.jsx'
 import IndoorPortal from './IndoorPortal.jsx'
 import IndoorApply from './IndoorApply.jsx'
+import IndoorPage from './IndoorPage.jsx'
 import './index.css'
 
 // --- ADD THESE TWO LINES ---
@@ -52,6 +53,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <Route path="/indoors" element={<Indoors />} />
         <Route path="/indoors/portal" element={<IndoorPortal />} />
         <Route path="/indoors/apply" element={<IndoorApply />} />
+        <Route path="/indoor/:venueId" element={<IndoorPage />} />
       </Routes>
     </BrowserRouter>
   </React.StrictMode>,

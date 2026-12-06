@@ -25,6 +25,10 @@
       "destination": "/api/event-page?eventId=:eventId"
     },
     {
+      "source": "/indoor/:venueId",
+      "destination": "/api/indoor-page?venueId=:venueId"
+    },
+    {
       "source": "/((?!app/).*)",
       "destination": "/index.html"
     }
