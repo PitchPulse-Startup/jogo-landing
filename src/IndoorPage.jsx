@@ -2,10 +2,12 @@
 //
 // Drawn like the app's indoor page today (jogo-APP
 // screens/venue/VenuePageScreen.js, player view): the photo melting into a
-// white page, the logo and the name in Anton, Follow / bell / socials /
-// directions, UPCOMING GAMES as one big dark NEXT UP card plus a LATER list,
-// Rent a field, then ABOUT (bio, hours, map, Directions). Change that page,
-// change this one.
+// white page, the logo and the name in Anton with their links as small icons
+// after "Indoor", Follow + bell, a status + address card with Go for
+// directions (on a phone, tap: About drops down), UPCOMING GAMES as one
+// big dark NEXT UP card plus a LATER list, Rent a field. ABOUT (bio,
+// hours, map, Directions) is the drop-down on a phone and the sidebar on a
+// laptop. Change that page, change this one.
 //
 // On a phone it's one column like the app; on a laptop the games and the
 // About card sit side by side under a full-width banner.
@@ -163,8 +165,17 @@ function LaterRow({ game, onOpen }) {
   );
 }
 
-function About({ venue }) {
-  const [open, setOpen] = useState(false);
+// An indoor's links, shown as small icons after "Indoor" under the name.
+const socialsOf = (venue) => [
+  venue.instagram && { label: 'Instagram', I: Instagram, href: linkOf(venue.instagram, 'https://instagram.com/') },
+  venue.tiktok && { label: 'TikTok', I: TikTok, href: linkOf(venue.tiktok, 'https://www.tiktok.com/@') },
+  venue.website && { label: 'Website', I: Globe, href: linkOf(venue.website, 'https://') },
+].filter(Boolean);
+
+// drop: drawn as the drop-down under the info line (phones): no heading, the
+// week's hours already open, flat top so it hangs off the line.
+function About({ venue, drop = false }) {
+  const [open, setOpen] = useState(drop);
   const status = openStatus(venue.hours);
   const lines = hoursLines(venue.hours);
   const loc = venue.location;
@@ -172,8 +183,8 @@ function About({ venue }) {
   if (!venue.bio && !venue.address && !lines.length) return null;
   return (
     <>
-      <h2 style={{ ...DISPLAY, color: INK, fontSize: 26, lineHeight: '34px' }} className="mt-8 mb-3 lg:mt-0">ABOUT</h2>
-      <div className="bg-white rounded-[20px] overflow-hidden" style={{ border: `1px solid ${EDGE}` }}>
+      {drop ? null : <h2 style={{ ...DISPLAY, color: INK, fontSize: 26, lineHeight: '34px' }} className="mt-8 mb-3 lg:mt-0">ABOUT</h2>}
+      <div className={`bg-white overflow-hidden ${drop ? 'rounded-b-[20px]' : 'rounded-[20px]'}`} style={{ border: `1px solid ${EDGE}`, borderTop: drop ? 'none' : `1px solid ${EDGE}` }}>
         {venue.bio ? (
           <p className="p-[18px] whitespace-pre-wrap" style={{ color: INK, fontSize: 15.5, lineHeight: '23px', fontWeight: 500, overflowWrap: 'anywhere' }}>{venue.bio}</p>
         ) : null}
@@ -229,6 +240,8 @@ export default function IndoorPage() {
   const [state, setState] = useState({ status: 'loading' });
   const [photo, setPhoto] = useState(0);
   const [allLater, setAllLater] = useState(false);
+  // Phones: About drops down under the info line instead of sitting at the bottom.
+  const [aboutOpen, setAboutOpen] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -298,13 +311,8 @@ export default function IndoorPage() {
   const shownLater = allLater ? later : later.slice(0, FIRST_LATER);
   const status = openStatus(venue.hours);
   const city = cityOf(venue.address) || venue.city;
-  const socials = [
-    venue.instagram && { label: 'Instagram', I: Instagram, href: linkOf(venue.instagram, 'https://instagram.com/') },
-    venue.tiktok && { label: 'TikTok', I: TikTok, href: linkOf(venue.tiktok, 'https://www.tiktok.com/@') },
-    venue.website && { label: 'Website', I: Globe, href: linkOf(venue.website, 'https://') },
-  ].filter(Boolean);
-  const loc = venue.location;
   const current = gallery[Math.min(photo, gallery.length - 1)] || null;
+  const socials = socialsOf(venue);
   const iconBtn = 'w-11 h-11 rounded-full flex items-center justify-center shrink-0 transition-colors hover:bg-[#F2F3F5]';
 
   return (
@@ -336,9 +344,14 @@ export default function IndoorPage() {
               <h1 className="text-[44px] leading-[54px] lg:text-[68px] lg:leading-[84px]" style={{ ...DISPLAY, color: INK, overflowWrap: 'anywhere' }}>
                 {(venue.name || '').toUpperCase()}
               </h1>
-              <div className="truncate text-[15px] lg:text-[17px]" style={{ color: MUTED, fontWeight: 600 }}>
-                {status?.open ? <span style={{ color: KIT }}>● Open now · </span> : null}
-                {city ? `Indoor · ${city}` : 'Indoor'}
+              <div className="flex items-center gap-3 text-[15px] lg:text-[17px]" style={{ color: MUTED, fontWeight: 600 }}>
+                <span className="truncate">Indoor</span>
+                {/* Their links: small and quiet, right after "Indoor". */}
+                {socials.map(({ label, I, href }) => (
+                  <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} className="shrink-0 hover:text-[#0B0D10] transition-colors" style={{ color: MUTED }}>
+                    <I size={17} />
+                  </a>
+                ))}
               </div>
             </div>
           </div>
@@ -351,17 +364,35 @@ export default function IndoorPage() {
         <button type="button" onClick={goApp} className={iconBtn} style={{ border: '1.5px solid #DDE0E5' }} aria-label="Notify me about new games">
           <Bell size={19} color={INK} />
         </button>
-        {socials.map(({ label, I, href }) => (
-          <a key={label} href={href} target="_blank" rel="noopener noreferrer" className={iconBtn} style={{ border: '1.5px solid #DDE0E5', color: INK }} aria-label={label}>
-            <I size={18} />
-          </a>
-        ))}
-        {venue.address || loc ? (
-          <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(loc ? `${loc.latitude},${loc.longitude}` : venue.address)}`} target="_blank" rel="noopener noreferrer" className={iconBtn} style={{ border: '1.5px solid #DDE0E5' }} aria-label="Directions">
-            <Navigation size={18} color={INK} />
-          </a>
-        ) : null}
       </div>
+
+      {/* ── Open or closed and where, with Go for directions. On a phone,
+           tap the card and About drops down right here; on a laptop About
+           is in the sidebar. ── */}
+      {status || venue.address || venue.bio ? (
+        <div className="max-w-6xl mx-auto px-5 lg:px-8 mt-3.5">
+          <div className={`w-full lg:w-[420px] flex items-center gap-3 py-3 pl-4 pr-3 ${aboutOpen ? 'rounded-t-[16px] lg:rounded-[16px]' : 'rounded-[16px]'}`} style={{ background: SOFT }}>
+            <button type="button" onClick={() => setAboutOpen(!aboutOpen)} aria-expanded={aboutOpen} className="flex-1 min-w-0 text-left lg:pointer-events-none">
+              {status ? (
+                <span className="flex items-center gap-1.5 truncate" style={{ color: status.open ? KIT : INK, fontSize: 14.5, fontWeight: 800 }}>
+                  <span className="w-2 h-2 rounded-full shrink-0" style={{ background: status.open ? KIT : '#9CA3AF' }} />
+                  {status.text}
+                </span>
+              ) : null}
+              <span className={`flex items-center gap-1 ${status ? 'mt-0.5' : ''}`} style={{ color: MUTED, fontSize: 13.5, fontWeight: 600 }}>
+                <span className="truncate">{venue.address ? [venue.address.split(',')[0], city].filter(Boolean).join(', ') : `About ${venue.name || 'this indoor'}`}</span>
+                <span className="lg:hidden shrink-0">{aboutOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}</span>
+              </span>
+            </button>
+            {venue.address || venue.location ? (
+              <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(venue.location ? `${venue.location.latitude},${venue.location.longitude}` : venue.address)}`} target="_blank" rel="noopener noreferrer" className="shrink-0 inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-white hover:opacity-90" style={{ background: INK, fontSize: 14, fontWeight: 800 }} aria-label="Directions">
+                <Navigation size={14} fill="#FFFFFF" /> Go
+              </a>
+            ) : null}
+          </div>
+          {aboutOpen ? <div className="lg:hidden"><About venue={venue} drop /></div> : null}
+        </div>
+      ) : null}
 
       {/* ── Body: one column on a phone; games | about on a laptop ── */}
       <main className="max-w-6xl mx-auto px-5 lg:px-8 pb-16 lg:grid lg:grid-cols-12 lg:gap-10">
@@ -404,7 +435,8 @@ export default function IndoorPage() {
           </button>
         </div>
 
-        <aside className="lg:col-span-5 lg:pt-8">
+        {/* Laptops only: on a phone About is the drop-down under the info line. */}
+        <aside className="hidden lg:block lg:col-span-5 lg:pt-8">
           <div className="lg:sticky lg:top-20">
             <About venue={venue} />
           </div>

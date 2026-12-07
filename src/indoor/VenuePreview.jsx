@@ -2,9 +2,10 @@
 // the app once approved, drawn live from the web application form
 // (src/IndoorApply.jsx). Mirrors jogo-APP screens/venue/VenuePageScreen.js
 // (player view, no games yet): 400pt hero fading into ink, VERIFIED ON JOGO,
-// logo crest + Anton name, Follow + bell, then JOIN A GAME, Rent a field and
-// ABOUT (bio, socials, hours, map, Directions). Change the page there, change
-// it here.
+// logo crest + Anton name with their links as small icons after "Indoor",
+// Follow + bell, a status + address card with Go that drops down ABOUT (bio,
+// hours, map), then JOIN A
+// GAME, Rent a field and UPDATES. Change the page there, change it here.
 //
 // `focus` ('hero' | 'about' | 'hours' | 'map') scrolls that part into view and
 // rings it, so the owner sees where what they're typing lands.
@@ -174,6 +175,10 @@ export default function VenuePreview({ venue, focus, height = 760, ring = true, 
   const shownDay = newDay || days.find((d) => d.key === pickedDay) || days[0];
   const [page, setPage] = useState(0);
   const [hoursOpen, setHoursOpen] = useState(false);
+  // About drops down under the info line, like the app. Editing the bio,
+  // hours or map opens it, so the owner sees where their text lands.
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const aboutShown = aboutOpen || focus === 'about' || focus === 'hours' || focus === 'map';
 
   const gallery = [venue.bannerSrc, ...(venue.photoSrcs || [])].filter(Boolean);
   const current = gallery[Math.min(page, gallery.length - 1)] || null;
@@ -271,8 +276,9 @@ export default function VenuePreview({ venue, focus, height = 760, ring = true, 
                         >
                           {(name || 'Your indoor').toUpperCase()}
                         </div>
-                        <div className="truncate" style={{ color: 'rgba(255,255,255,0.75)', fontSize: 14.5, fontWeight: 700, marginTop: -2 }}>
-                          {['Indoor', venue.city, venue.followers ? `${venue.followers} follower${venue.followers === 1 ? '' : 's'}` : null].filter(Boolean).join(' · ')}
+                        <div className="flex items-center gap-2.5" style={{ color: 'rgba(255,255,255,0.75)', fontSize: 14.5, fontWeight: 700, marginTop: -2 }}>
+                          <span className="truncate">{['Indoor', venue.followers ? `${venue.followers} follower${venue.followers === 1 ? '' : 's'}` : null].filter(Boolean).join(' · ')}</span>
+                          {socials.map(({ label, I }) => <span key={label} className="shrink-0" title={label}><I size={15} /></span>)}
                         </div>
                       </div>
                     </div>
@@ -291,63 +297,30 @@ export default function VenuePreview({ venue, focus, height = 760, ring = true, 
                   <Bell size={20} color="#FFFFFF" />
                 </div>
               </div>
-            </div>
-
-            {/* ── Body ── */}
-            <div style={{ background: SOFT, borderTopLeftRadius: 28, borderTopRightRadius: 28, marginTop: -28, padding: '6px 16px 40px' }}>
-              <div ref={parts.games}>
-                <Ring on={ring && focus === 'games'} radius={22}>
-                  <div style={{ ...DISPLAY, color: INK, fontSize: 24, lineHeight: '32px', margin: '24px 0 12px 4px' }}>JOIN A GAME</div>
-                  {days.length ? (
-                    <>
-                      <div className="vp-scroll -mx-4 px-4 flex gap-2 overflow-x-auto mb-3">
-                        {days.map((d) => {
-                          const on = d.key === shownDay?.key;
-                          return (
-                            <button key={d.key} type="button" onClick={() => setPickedDay(d.key)} className="shrink-0 w-[76px] rounded-[18px] py-2.5 flex flex-col items-center" style={{ background: on ? INK : '#FFFFFF', border: `1px solid ${on ? INK : EDGE}` }}>
-                              <span style={{ color: on ? MINT : MUTED, fontSize: 10.5, letterSpacing: '0.12em', fontWeight: 800 }}>{chipTop(d.date)}</span>
-                              <span style={{ ...DISPLAY, color: on ? '#FFFFFF' : INK, fontSize: 26, lineHeight: '34px' }}>{d.date.getDate()}</span>
-                              <span style={{ color: on ? 'rgba(255,255,255,0.6)' : FAINT, fontSize: 11, fontWeight: 700 }}>{d.games.length} game{d.games.length === 1 ? '' : 's'}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                      {shownDay.games.map((g) => <SlotCard key={g.id} game={g} />)}
-                    </>
-                  ) : (
-                    <div className="bg-white rounded-[20px] p-6 flex flex-col items-center text-center gap-1" style={{ border: `1px solid ${EDGE}` }}>
-                      <div className="w-12 h-12 rounded-full flex items-center justify-center mb-1.5" style={{ background: '#E4F5EA' }}><CalendarDays size={22} color={KIT} /></div>
-                      <div style={{ color: INK, fontSize: 16, fontWeight: 800 }}>New times drop soon</div>
-                      <div style={{ color: MUTED, fontSize: 14, lineHeight: '20px', fontWeight: 600 }}>Follow to hear the moment they post.</div>
-                    </div>
-                  )}
-                </Ring>
+              {/* Open or closed and where, with Go; tap and About drops down,
+                  like the app. Always shown here (placeholder text until the
+                  owner fills in hours and an address). */}
+              <div className={`mt-3 w-full flex items-center gap-3 py-3 pl-4 pr-3 ${aboutShown ? 'rounded-t-[16px]' : 'rounded-[16px]'}`} style={{ background: 'rgba(255,255,255,0.1)' }}>
+                <button type="button" onClick={() => setAboutOpen(!aboutShown)} className="flex-1 min-w-0 text-left">
+                  {status ? (
+                    <span className="flex items-center gap-1.5 truncate" style={{ color: status.open ? MINT : '#FFFFFF', fontSize: 14, fontWeight: 800 }}>
+                      <span className="w-2 h-2 rounded-full shrink-0" style={{ background: status.open ? MINT : 'rgba(255,255,255,0.45)' }} />
+                      {status.text}
+                    </span>
+                  ) : null}
+                  <span className={`flex items-center gap-1 ${status ? 'mt-0.5' : ''}`} style={{ color: venue.address || status ? 'rgba(255,255,255,0.7)' : 'rgba(255,255,255,0.45)', fontSize: 13, fontWeight: 600 }}>
+                    <span className="truncate">{venue.address ? [venue.address.split(',')[0], venue.city].filter(Boolean).join(', ') : status ? 'Your address' : 'Your hours and address'}</span>
+                    <span className="shrink-0">{aboutShown ? <ChevronUp size={14} /> : <ChevronDown size={14} />}</span>
+                  </span>
+                </button>
+                {venue.address ? (
+                  <span className="shrink-0 inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full" style={{ background: '#FFFFFF', color: INK, fontSize: 13.5, fontWeight: 800 }}>
+                    <Navigation size={14} fill={INK} /> Go
+                  </span>
+                ) : null}
               </div>
-
-              <div className="mt-3.5 bg-white rounded-[20px] p-3.5 flex items-center gap-3" style={{ border: `1px solid ${EDGE}` }}>
-                <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: INK }}><Key size={19} color="#FFFFFF" /></div>
-                <div className="flex-1">
-                  <div style={{ color: INK, fontSize: 15.5, fontWeight: 800 }}>Rent a field</div>
-                  <div style={{ color: MUTED, fontSize: 13, fontWeight: 600 }}>
-                    {venue.fieldCount > 1 ? `${venue.fieldCount} fields · book one for your group` : 'Book a whole field for your group'}
-                  </div>
-                </div>
-                <ChevronRight size={18} color={FAINT} />
-              </div>
-
-              {posts?.length ? (
-                <div ref={parts.updates}>
-                  <Ring on={ring && focus === 'updates'} radius={22}>
-                    <div style={{ ...DISPLAY, color: INK, fontSize: 24, lineHeight: '32px', margin: '24px 0 12px 4px' }}>UPDATES</div>
-                    <div className="space-y-3">
-                      {posts.slice(0, 3).map((p) => <PostCard key={p.id} post={p} venue={venue} />)}
-                    </div>
-                  </Ring>
-                </div>
-              ) : null}
-
-              <div style={{ ...DISPLAY, color: INK, fontSize: 24, lineHeight: '32px', margin: '24px 0 12px 4px' }}>ABOUT</div>
-              <div className="bg-white rounded-[22px] overflow-hidden" style={{ border: `1px solid ${EDGE}` }}>
+              {aboutShown ? (
+              <div className="bg-white rounded-b-[18px] overflow-hidden" style={{ border: `1px solid ${EDGE}`, borderTop: 'none' }}>
                 <div ref={parts.about}>
                   <Ring on={ring && focus === 'about'} radius={0}>
                     <div className="p-[18px]">
@@ -356,15 +329,6 @@ export default function VenuePreview({ venue, focus, height = 760, ring = true, 
                       ) : (
                         <p style={{ color: FAINT, fontSize: 16, lineHeight: '25px', fontWeight: 500 }}>Turf, field sizes, parking, what to bring…</p>
                       )}
-                      {socials.length ? (
-                        <div className="mt-4 flex flex-wrap gap-2">
-                          {socials.map(({ label, I }) => (
-                            <span key={label} className="inline-flex items-center gap-1.5 rounded-full px-[13px] py-2" style={{ background: SOFT, color: INK, fontSize: 13.5, fontWeight: 800 }}>
-                              <I size={15} /> {label}
-                            </span>
-                          ))}
-                        </div>
-                      ) : null}
                     </div>
                   </Ring>
                 </div>
@@ -418,6 +382,64 @@ export default function VenuePreview({ venue, focus, height = 760, ring = true, 
                   </Ring>
                 </div>
               </div>
+              ) : null}
+            </div>
+
+            {/* ── Body ── */}
+            <div style={{ background: SOFT, borderTopLeftRadius: 28, borderTopRightRadius: 28, marginTop: -28, padding: '6px 16px 40px' }}>
+              <div ref={parts.games}>
+                <Ring on={ring && focus === 'games'} radius={22}>
+                  <div style={{ ...DISPLAY, color: INK, fontSize: 24, lineHeight: '32px', margin: '24px 0 12px 4px' }}>JOIN A GAME</div>
+                  {days.length ? (
+                    <>
+                      <div className="vp-scroll -mx-4 px-4 flex gap-2 overflow-x-auto mb-3">
+                        {days.map((d) => {
+                          const on = d.key === shownDay?.key;
+                          return (
+                            <button key={d.key} type="button" onClick={() => setPickedDay(d.key)} className="shrink-0 w-[76px] rounded-[18px] py-2.5 flex flex-col items-center" style={{ background: on ? INK : '#FFFFFF', border: `1px solid ${on ? INK : EDGE}` }}>
+                              <span style={{ color: on ? MINT : MUTED, fontSize: 10.5, letterSpacing: '0.12em', fontWeight: 800 }}>{chipTop(d.date)}</span>
+                              <span style={{ ...DISPLAY, color: on ? '#FFFFFF' : INK, fontSize: 26, lineHeight: '34px' }}>{d.date.getDate()}</span>
+                              <span style={{ color: on ? 'rgba(255,255,255,0.6)' : FAINT, fontSize: 11, fontWeight: 700 }}>{d.games.length} game{d.games.length === 1 ? '' : 's'}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {shownDay.games.map((g) => <SlotCard key={g.id} game={g} />)}
+                    </>
+                  ) : (
+                    <div className="bg-white rounded-[20px] p-6 flex flex-col items-center text-center gap-1" style={{ border: `1px solid ${EDGE}` }}>
+                      <div className="w-12 h-12 rounded-full flex items-center justify-center mb-1.5" style={{ background: '#E4F5EA' }}><CalendarDays size={22} color={KIT} /></div>
+                      <div style={{ color: INK, fontSize: 16, fontWeight: 800 }}>New times drop soon</div>
+                      <div style={{ color: MUTED, fontSize: 14, lineHeight: '20px', fontWeight: 600 }}>Follow to hear the moment they post.</div>
+                    </div>
+                  )}
+                </Ring>
+              </div>
+
+              <div className="mt-3.5 bg-white rounded-[20px] p-3.5 flex items-center gap-3" style={{ border: `1px solid ${EDGE}` }}>
+                <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: INK }}><Key size={19} color="#FFFFFF" /></div>
+                <div className="flex-1">
+                  <div style={{ color: INK, fontSize: 15.5, fontWeight: 800 }}>Rent a field</div>
+                  <div style={{ color: MUTED, fontSize: 13, fontWeight: 600 }}>
+                    {venue.fieldCount > 1 ? `${venue.fieldCount} fields · book one for your group` : 'Book a whole field for your group'}
+                  </div>
+                </div>
+                <ChevronRight size={18} color={FAINT} />
+              </div>
+
+
+              {/* Updates after About, like the app: About is fixed facts,
+                  Updates is a feed that keeps growing. */}
+              {posts?.length ? (
+                <div ref={parts.updates}>
+                  <Ring on={ring && focus === 'updates'} radius={22}>
+                    <div style={{ ...DISPLAY, color: INK, fontSize: 24, lineHeight: '32px', margin: '24px 0 12px 4px' }}>UPDATES</div>
+                    <div className="space-y-3">
+                      {posts.slice(0, 3).map((p) => <PostCard key={p.id} post={p} venue={venue} />)}
+                    </div>
+                  </Ring>
+                </div>
+              ) : null}
             </div>
           </div>
           {/* Home indicator */}
