@@ -12,8 +12,8 @@ const Media = ({ onBackToMain }) => {
   const socialPlatforms = [
     {
       name: 'TikTok',
-      handle: '@jogo.us',
-      url: 'https://www.tiktok.com/@jogo.us',
+      handle: '@jogosoccerapp',
+      url: 'https://www.tiktok.com/@jogosoccerapp',
       description: 'Quick highlights, soccer tips, and behind-the-scenes content',
       color: 'from-pink-500 to-red-500',
       hoverColor: 'hover:from-pink-600 hover:to-red-600',
@@ -23,8 +23,8 @@ const Media = ({ onBackToMain }) => {
     },
     {
       name: 'Instagram',
-      handle: '@jogo.us',
-      url: 'https://www.instagram.com/jogo.us/',
+      handle: '@jogosoccerapp',
+      url: 'https://www.instagram.com/jogosoccerapp/',
       description: 'Live updates, community stories, and beautiful game moments',
       color: 'from-purple-500 to-pink-500',
       hoverColor: 'hover:from-purple-600 hover:to-pink-600',
@@ -34,8 +34,8 @@ const Media = ({ onBackToMain }) => {
     },
     {
       name: 'X (Twitter)',
-      handle: '@jogo.us',
-      url: 'https://x.com/jogo.us',
+      handle: '@jogosoccerapp',
+      url: 'https://x.com/jogosoccerapp',
       description: 'Real-time updates, news, and conversations about pickup soccer',
       color: 'from-slate-600 to-slate-800',
       hoverColor: 'hover:from-slate-700 hover:to-slate-900',

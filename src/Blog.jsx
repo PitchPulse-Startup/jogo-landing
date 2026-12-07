@@ -448,7 +448,7 @@ const Blog = ({ onBackToMain = () => {} }) => {
 
         <p>Your enthusiasm drives everything we do. Knowing that over 100 of you signed up for early access gives us incredible motivation to deliver something truly special.</p>
 
-        <p>Keep following us on <a href="https://www.instagram.com/jogo.us/" target="_blank" rel="noopener noreferrer">Instagram</a> and stay subscribed to our newsletter. You won't want to miss what's coming next!</p>
+        <p>Keep following us on <a href="https://www.instagram.com/jogosoccerapp/" target="_blank" rel="noopener noreferrer">Instagram</a> and stay subscribed to our newsletter. You won't want to miss what's coming next!</p>
 
         <p>The beautiful game is about to get even more beautiful. ⚽</p>
 
@@ -500,7 +500,7 @@ const Blog = ({ onBackToMain = () => {} }) => {
 
         <ul>
           <li>Join our newsletter for launch notifications</li>
-          <li>Follow us on <a href="https://www.instagram.com/jogo.us/" target="_blank" rel="noopener noreferrer">Instagram</a> for updates</li>
+          <li>Follow us on <a href="https://www.instagram.com/jogosoccerapp/" target="_blank" rel="noopener noreferrer">Instagram</a> for updates</li>
           <li>Tell your soccer friends about Jogo!</li>
         </ul>
 
