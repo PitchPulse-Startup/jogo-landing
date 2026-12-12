@@ -83,7 +83,7 @@ const Policy = ({ onBackToMain }) => {
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black mb-4 leading-tight bg-gradient-to-r from-white via-emerald-200 to-blue-200 bg-clip-text text-transparent pb-4">
                 Privacy Policy for Jogo
               </h1>
-              <p className="text-white/60">Effective date: September 25, 2025</p>
+              <p className="text-white/60">Effective date: December 11, 2026</p>
             </header>
 
             <div className="prose-custom max-w-none">
@@ -95,6 +95,7 @@ const Policy = ({ onBackToMain }) => {
                 <li><strong>Location Data:</strong> To show real-time traffic at nearby soccer fields.</li>
                 <li><strong>Device Information:</strong> Such as device type, operating system, and app version, for performance and troubleshooting.</li>
                 <li><strong>Usage Data:</strong> Information about how you interact with the app (e.g., which features you use).</li>
+                <li><strong>Messages and Content:</strong> Messages you send in crew chats, game chats, event chats and direct messages, and comments and posts you share.</li>
               </ul>
               <p>We do not collect sensitive personal information such as contacts, photos, payment details, or biometrics.</p>
 
@@ -104,7 +105,10 @@ const Policy = ({ onBackToMain }) => {
                 <li>Provide real-time field traffic heatmaps.</li>
                 <li>Improve app performance and user experience.</li>
                 <li>Detect and fix bugs or technical issues.</li>
+                <li>Keep players safe and enforce our Terms of Service.</li>
               </ul>
+
+              <p>To protect players from scams and unsafe arrangements, messages on Jogo, including direct messages, are automatically checked for content that violates our Terms of Service, such as links to outside groups, personal contact information shared to arrange games outside Jogo, and requests for payment outside the platform. Flagged messages may be reviewed by the Jogo team and removed.</p>
 
               <h2>3. Data Sharing and Disclosure</h2>
               <p>We do not sell, rent, or trade your personal information. We may share limited data only in these cases:</p>
