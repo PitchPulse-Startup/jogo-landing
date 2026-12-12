@@ -72,7 +72,7 @@ const Terms = ({ onBackToMain }) => {
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black mb-4 leading-tight bg-gradient-to-r from-white via-emerald-200 to-blue-200 bg-clip-text text-transparent pb-4">
                 Terms of Service
               </h1>
-              <p className="text-white/60">Effective date: November 2, 2026</p>
+              <p className="text-white/60">Effective date: December 11, 2026</p>
             </header>
 
             <div className="prose-custom max-w-none">
@@ -102,6 +102,7 @@ const Terms = ({ onBackToMain }) => {
 
               <h2>6. Acceptable Use</h2>
               <p>You may not misuse Jogo, disrupt it, use it unlawfully, commit fraud, submit false information or manipulate stats or leaderboards. Do not use Jogo while driving or where distraction could cause harm.</p>
+              <p>You may not use Jogo to direct users to outside groups, chats or platforms (such as WhatsApp or Telegram groups), post personal contact information to arrange games outside Jogo, or arrange or collect payment for any game outside the Jogo platform. These rules protect players from scams and unsafe arrangements. We may remove such content without notice and suspend accounts that violate them.</p>
 
               <h2>7. Intellectual Property</h2>
               <p>Jogo and its content, excluding content posted by users, are owned by us and protected by law. You may not copy, distribute or reverse-engineer the app.</p>
