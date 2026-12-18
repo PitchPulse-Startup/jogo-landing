@@ -86,8 +86,12 @@ export default async function handler(request) {
   `;
 
   const cta = item && !sold
-    ? { label: `Message ${escapeHtml(item.sellerFirstName || 'the seller')} on Jogo`, hint: 'Free account. Chat with the seller in the app.' }
-    : { label: 'Browse gear on Jogo', hint: 'Buy and sell soccer gear with players near you.' };
+    ? { label: `Message ${escapeHtml(item.sellerFirstName || 'the seller')} on Jogo`, hint: 'Free account. Chat with the seller in the app.', hintAndroid: 'Opens the Jogo app, or Google Play if you don\'t have it yet.' }
+    : { label: 'Browse gear on Jogo', hint: 'Buy and sell soccer gear with players near you.', hintAndroid: 'Buy and sell soccer gear with players near you.' };
+  // jogo://item/{id}: the app opens this listing (utils/deepLinks.js); a
+  // sold or deleted one just opens the app.
+  const appPath = item && !sold ? `item/${encodeURIComponent(listingId)}` : '';
+  const appLink = `jogo://${appPath}`;
 
   const html = `<!doctype html>
 <html lang="en">
@@ -160,13 +164,20 @@ export default async function handler(request) {
   <main class="page">${body}</main>
   <div class="bar"><div class="bar-in">
     <a class="cta store" href="${APP_STORE_URL}"><span id="logo">${APPLE_LOGO_SVG}</span>${cta.label}</a>
-    <p class="hint">${cta.hint} <a id="other" href="${PLAY_STORE_URL}">On Android?</a></p>
+    <p class="hint" id="hint">${cta.hint} <a href="${appLink}">Have Jogo? Open the app</a></p>
   </div></div>
   <script>
+    // The main button opens Jogo when it's installed, else its store page.
+    // Android: an intent link does exactly that (falls back to Google Play by
+    // itself). iPhone: Safari can't tell whether an app is installed, so the
+    // button goes to the App Store and "Have Jogo? Open the app" (and Safari's
+    // own Open banner) open it — once the app's universal links ship, a
+    // shared link opens the app before this page ever shows.
     if (/android/i.test(navigator.userAgent)) {
       document.querySelectorAll('.store').forEach(function (a) { a.href = ${JSON.stringify(PLAY_STORE_URL)}; });
+      document.querySelector('.cta').href = ${JSON.stringify(`intent://${appPath}#Intent;scheme=jogo;package=com.chrisvarg2.newpitch;S.browser_fallback_url=${encodeURIComponent(PLAY_STORE_URL)};end`)};
       document.getElementById('logo').innerHTML = ${JSON.stringify(PLAY_LOGO_SVG)};
-      var o = document.getElementById('other'); o.href = ${JSON.stringify(APP_STORE_URL)}; o.textContent = 'On iPhone?';
+      document.getElementById('hint').textContent = ${JSON.stringify(cta.hintAndroid)};
     }
   </script>
   ${photos.length > 1 ? `<script>
