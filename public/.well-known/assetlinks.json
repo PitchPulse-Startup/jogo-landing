@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.chrisvarg2.newpitch",
+      "sha256_cert_fingerprints": [
+        "48:18:6D:B3:DC:B2:E7:7D:96:E8:4C:0D:63:7D:D6:23:5C:29:82:BC:07:A8:64:7A:E1:2C:27:D1:29:FA:1E:6B"
+      ]
+    }
+  }
+]

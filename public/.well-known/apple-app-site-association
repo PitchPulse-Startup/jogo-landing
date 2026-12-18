@@ -1,0 +1,15 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": ["DP83P26GCG.com.chrisvarg2.newpitch"],
+        "components": [
+          { "/": "/item/*", "comment": "Marketplace listings (api/item-page.js) open in the app" }
+        ],
+        "appID": "DP83P26GCG.com.chrisvarg2.newpitch",
+        "paths": ["/item/*"]
+      }
+    ]
+  }
+}

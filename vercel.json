@@ -25,12 +25,27 @@
       "destination": "/api/event-page?eventId=:eventId"
     },
     {
+      "source": "/item/:listingId",
+      "destination": "/api/item-page?listingId=:listingId"
+    },
+    {
       "source": "/indoor/:venueId",
       "destination": "/api/indoor-page?venueId=:venueId"
     },
     {
       "source": "/((?!app/).*)",
       "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/.well-known/apple-app-site-association",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json"
+        }
+      ]
     }
   ]
 }
